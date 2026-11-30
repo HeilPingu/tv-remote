@@ -16,11 +16,13 @@ import '../models/shortcut.dart';
 import '../models/tv.dart';
 import '../storage.dart';
 import '../services/discovery.dart';
+import '../services/updater.dart';
 import '../services/volume_keys.dart';
 import 'discovery_screen.dart';
 import 'changelog_screen.dart';
 import 'keyboard_sheet.dart';
 import 'touchpad.dart';
+import 'update_dialog.dart';
 import 'layout_editor_screen.dart';
 import 'remote_pad.dart';
 import 'settings_screen.dart';
@@ -87,6 +89,18 @@ class _RemoteScreenState extends State<RemoteScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) showWhatsNew(context);
       });
+    } else {
+      _checkForUpdate();
+    }
+  }
+
+  /// Quietly asks GitHub for a newer version; offers it if there is one.
+  Future<void> _checkForUpdate() async {
+    try {
+      final update = await checkForUpdate();
+      if (update != null && mounted) await showUpdateDialog(context, update);
+    } catch (_) {
+      // No internet or GitHub unreachable: try again next time.
     }
   }
 

@@ -6,6 +6,8 @@ import '../models/shortcut.dart';
 import 'changelog_screen.dart';
 import 'layout_editor_screen.dart';
 import 'log_screen.dart';
+import 'update_dialog.dart';
+import '../services/updater.dart';
 import 'theme_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -95,6 +97,31 @@ class SettingsScreen extends StatelessWidget {
             subtitle: const Text('What the app and the TV said, to fix problems'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _open(context, const LogScreen()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.system_update_outlined),
+            title: const Text('Check for updates'),
+            subtitle: const Text('New versions are published on GitHub'),
+            onTap: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              messenger.showSnackBar(
+                  const SnackBar(content: Text('Checking for updates…')));
+              try {
+                final update = await checkForUpdate();
+                if (!context.mounted) return;
+                messenger.hideCurrentSnackBar();
+                if (update == null) {
+                  messenger.showSnackBar(SnackBar(
+                      content: Text('You have the latest version ($appVersion)')));
+                } else {
+                  await showUpdateDialog(context, update);
+                }
+              } catch (e) {
+                messenger.hideCurrentSnackBar();
+                messenger.showSnackBar(const SnackBar(
+                    content: Text("Couldn't reach GitHub. Check the internet.")));
+              }
+            },
           ),
           const ListTile(
             leading: Icon(Icons.info_outline),

@@ -4,7 +4,7 @@
 /// of [changelog]. The app shows it once, the first time it's opened
 /// after updating.
 
-const appVersion = '2.1.0';
+const appVersion = '2.2.0';
 
 class ChangelogEntry {
   const ChangelogEntry(this.version, this.date, this.changes);
@@ -15,6 +15,12 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelog = [
+  ChangelogEntry('2.2.0', '30 Nov 2026', [
+    'Updates from GitHub: when a new version is out, the app offers it '
+        'when you open it',
+    'Settings → Check for updates',
+    'The app is now built and published automatically on GitHub',
+  ]),
   ChangelogEntry('2.1.0', '29 Nov 2026', [
     'Fixed: on Google TV, Netflix, YouTube, Prime Video, Disney+ and Plex '
         'shortcuts no longer drop the connection',
