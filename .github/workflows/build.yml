@@ -20,6 +20,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle # keeps downloaded parts between builds (faster, fewer download errors)
 
       - uses: subosito/flutter-action@v2
         with:
