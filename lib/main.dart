@@ -5,11 +5,13 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 
 import 'app_settings.dart';
+import 'services/sleep_alarm.dart';
 import 'screens/remote_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await appSettings.load();
+  await SleepAlarm.init();
   runApp(const RemoteApp());
 }
 

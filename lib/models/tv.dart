@@ -1,12 +1,14 @@
 import 'shortcut.dart';
 
 /// The kinds of TV the app can talk to.
-enum TvType { samsung, androidTv }
+enum TvType { samsung, androidTv, roku, lg }
 
 extension TvTypeLabel on TvType {
   String get label => switch (this) {
         TvType.samsung => 'Samsung',
         TvType.androidTv => 'Android / Google TV',
+        TvType.roku => 'Roku',
+        TvType.lg => 'LG (webOS)',
       };
 }
 

@@ -89,6 +89,9 @@ Future<FoundTv?> _probe(String ip) async {
   final open = await Future.wait([
     _isOpen(ip, 8001), // Samsung
     _isOpen(ip, 6467), // Android / Google TV
+    _isOpen(ip, 8060), // Roku
+    _isOpen(ip, 3001), // LG webOS (secure)
+    _isOpen(ip, 3000), // LG webOS (older)
   ]);
   if (open[0]) {
     return FoundTv(ip, TvType.samsung, await _samsungName(ip) ?? 'Samsung TV');
@@ -97,7 +100,35 @@ Future<FoundTv?> _probe(String ip) async {
     return FoundTv(
         ip, TvType.androidTv, await _castName(ip) ?? 'Android / Google TV');
   }
+  if (open[2]) {
+    return FoundTv(ip, TvType.roku, await _rokuName(ip) ?? 'Roku');
+  }
+  if (open[3] || open[4]) {
+    // Some LG TVs have Chromecast built-in and tell their name there.
+    return FoundTv(ip, TvType.lg, await _castName(ip) ?? 'LG TV');
+  }
   return null;
+}
+
+/// Roku devices tell their name in /query/device-info (XML).
+Future<String?> _rokuName(String ip) async {
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 2);
+  try {
+    final request =
+        await client.getUrl(Uri.parse('http://$ip:8060/query/device-info'));
+    final response =
+        await request.close().timeout(const Duration(seconds: 3));
+    final xml = await response.transform(utf8.decoder).join();
+    for (final tag in ['user-device-name', 'friendly-device-name', 'model-name']) {
+      final m = RegExp('<$tag>([^<]+)</$tag>').firstMatch(xml);
+      if (m != null && m.group(1)!.trim().isNotEmpty) return m.group(1)!.trim();
+    }
+    return null;
+  } catch (_) {
+    return null;
+  } finally {
+    client.close();
+  }
 }
 
 Future<Map<String, dynamic>?> _getJson(String url) async {

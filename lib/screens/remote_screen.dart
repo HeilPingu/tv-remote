@@ -16,6 +16,7 @@ import '../models/shortcut.dart';
 import '../models/tv.dart';
 import '../storage.dart';
 import '../services/discovery.dart';
+import '../services/sleep_alarm.dart';
 import '../services/updater.dart';
 import '../services/volume_keys.dart';
 import 'discovery_screen.dart';
@@ -82,6 +83,7 @@ class _RemoteScreenState extends State<RemoteScreen> {
     setState(() => _loading = false);
     _applySystemBars();
     _startDriver();
+    _restoreSleepTimer();
 
     // First time opening this version → show "What's new" once.
     if (store.lastSeenVersion != appVersion) {
@@ -122,22 +124,51 @@ class _RemoteScreenState extends State<RemoteScreen> {
   DateTime? _sleepAt;
   Tv? _sleepTv;
 
-  void _setSleepTimer(int? minutes) {
+  Future<void> _setSleepTimer(int? minutes) async {
     _sleepTimer?.cancel();
     _sleepTicker?.cancel();
+    await SleepAlarm.cancel();
     final tv = _tv;
     if (minutes == null || tv == null) {
-      setState(() => _sleepAt = null);
+      if (mounted) setState(() => _sleepAt = null);
       return;
     }
     _sleepTv = tv;
-    setState(() =>
-        _sleepAt = DateTime.now().add(Duration(minutes: minutes)));
-    _sleepTimer = Timer(Duration(minutes: minutes), _sleepTimerFired);
-    _sleepTicker = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (mounted) setState(() {});
-    });
+    final delay = Duration(minutes: minutes);
+
+    // Android alarm: works even if the app is in the background or closed.
+    final scheduled = await SleepAlarm.schedule(tv.ip, delay);
+    if (!scheduled) {
+      // Fallback: a timer inside the app (only while it stays open).
+      _sleepTimer = Timer(delay, _sleepTimerFired);
+    }
+    if (!mounted) return;
+    setState(() => _sleepAt = DateTime.now().add(delay));
+    _startSleepTicker();
     _snack('${tv.name} will turn off in $minutes minutes');
+  }
+
+  /// Refreshes the "turns off in…" text and hides it when time's up.
+  void _startSleepTicker() {
+    _sleepTicker?.cancel();
+    _sleepTicker = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (!mounted) return;
+      final at = _sleepAt;
+      if (at != null && at.isBefore(DateTime.now())) {
+        _sleepTicker?.cancel();
+        setState(() => _sleepAt = null);
+      } else {
+        setState(() {});
+      }
+    });
+  }
+
+  /// A timer set before the app was closed: show its countdown again.
+  Future<void> _restoreSleepTimer() async {
+    final at = await SleepAlarm.pendingAt();
+    if (at == null || !mounted) return;
+    setState(() => _sleepAt = at);
+    _startSleepTicker();
   }
 
   Future<void> _sleepTimerFired() async {
@@ -948,15 +979,31 @@ class _RemoteScreenState extends State<RemoteScreen> {
         body: SafeArea(
           child: Stack(
             children: [
-              ListView(
-                padding: const EdgeInsets.fromLTRB(16, 44, 16, 16),
-                children: [
-                  pad(),
-                  if (showTiles && tv.shortcuts.isNotEmpty) ...[
-                    const SizedBox(height: 24),
-                    tiles(),
-                  ],
-                ],
+              // Centred both ways; scrolls only if it doesn't fit.
+              LayoutBuilder(
+                builder: (context, box) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 44, 16, 16),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: (box.maxHeight - 60).clamp(0.0, double.infinity),
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            pad(),
+                            if (showTiles && tv.shortcuts.isNotEmpty) ...[
+                              const SizedBox(height: 24),
+                              tiles(),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
               Positioned(top: 6, left: 12, child: _connectionDot(driver)),
               Positioned(

@@ -4,7 +4,7 @@
 /// of [changelog]. The app shows it once, the first time it's opened
 /// after updating.
 
-const appVersion = '2.2.0';
+const appVersion = '2.3.0';
 
 class ChangelogEntry {
   const ChangelogEntry(this.version, this.date, this.changes);
@@ -15,6 +15,14 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelog = [
+  ChangelogEntry('2.3.0', '2 Dec 2026', [
+    'New: Roku TVs and Roku sticks (buttons, apps, typing, what is on)',
+    'New: LG TVs with webOS (buttons, apps, volume, typing, power on/off)',
+    'Find TVs now also finds Roku and LG TVs',
+    'Fixed: the sleep timer now really turns the TV off, even with the '
+        'app in the background or the phone asleep',
+    'Fixed: in full mode the remote is centred on the screen',
+  ]),
   ChangelogEntry('2.2.0', '30 Nov 2026', [
     'Updates from GitHub: when a new version is out, the app offers it '
         'when you open it',
