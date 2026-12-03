@@ -4,7 +4,7 @@
 /// of [changelog]. The app shows it once, the first time it's opened
 /// after updating.
 
-const appVersion = '2.3.0';
+const appVersion = '2.4.0';
 
 class ChangelogEntry {
   const ChangelogEntry(this.version, this.date, this.changes);
@@ -15,6 +15,15 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelog = [
+  ChangelogEntry('2.4.0', '3 Dec 2026', [
+    'Channel number: tap the 123 pad above the remote, type the number, Go. '
+        'The last channels used appear as quick buttons',
+    'The channel pad can also be placed in the remote (Customize buttons)',
+    'Help & setup guides in Settings, in Italian, English, French and '
+        'Spanish: getting started, Samsung, Android / Google TV, Roku, LG, '
+        'using the remote, customizing, troubleshooting',
+    'The TV list has a link to the setup guide for the current TV',
+  ]),
   ChangelogEntry('2.3.0', '2 Dec 2026', [
     'New: Roku TVs and Roku sticks (buttons, apps, typing, what is on)',
     'New: LG TVs with webOS (buttons, apps, volume, typing, power on/off)',

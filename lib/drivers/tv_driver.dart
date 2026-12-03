@@ -107,6 +107,25 @@ abstract class TvDriver extends ChangeNotifier {
   /// "Enter" / "Search" after typing.
   Future<void> submitText() async {}
 
+  /// Goes to a channel by number: presses the digits, then OK.
+  Future<void> goToChannel(String number) async {
+    if (!isConnected) throw NotConnectedException();
+    const digits = [
+      RemoteKey.num0, RemoteKey.num1, RemoteKey.num2, RemoteKey.num3,
+      RemoteKey.num4, RemoteKey.num5, RemoteKey.num6, RemoteKey.num7,
+      RemoteKey.num8, RemoteKey.num9,
+    ];
+    for (final c in number.split('')) {
+      final d = int.tryParse(c);
+      if (d == null) continue;
+      await sendKey(digits[d]);
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+    // OK confirms right away instead of waiting for the TV's own delay.
+    await Future.delayed(const Duration(milliseconds: 400));
+    await sendKey(RemoteKey.ok);
+  }
+
   /// Turns the TV off (used by the sleep timer).
   Future<void> powerOff() => sendKey(RemoteKey.power);
 

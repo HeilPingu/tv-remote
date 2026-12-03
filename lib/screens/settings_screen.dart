@@ -5,6 +5,7 @@ import '../changelog.dart';
 import '../models/shortcut.dart';
 import 'changelog_screen.dart';
 import 'layout_editor_screen.dart';
+import 'help_screen.dart';
 import 'log_screen.dart';
 import 'update_dialog.dart';
 import '../services/updater.dart';
@@ -26,6 +27,14 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: [
+          ListTile(
+            leading: const Icon(Icons.menu_book_outlined),
+            title: const Text('Help & setup guides'),
+            subtitle: const Text('Italiano · English · Français · Español'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _open(context, const HelpScreen()),
+          ),
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.palette_outlined),
             title: const Text('Theme'),

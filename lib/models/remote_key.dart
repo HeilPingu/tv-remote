@@ -34,6 +34,7 @@ enum RemoteKey {
   num7,
   num8,
   num9,
+  channelPad, // opens the panel to type a channel number
 }
 
 /// How a button looks: an icon, or a short text.
@@ -88,5 +89,7 @@ extension RemoteKeyDisplay on RemoteKey {
         RemoteKey.num7 => const RemoteKeyInfo('7', text: '7'),
         RemoteKey.num8 => const RemoteKeyInfo('8', text: '8'),
         RemoteKey.num9 => const RemoteKeyInfo('9', text: '9'),
+        RemoteKey.channelPad =>
+          const RemoteKeyInfo('Channel number', icon: Icons.dialpad),
       };
 }

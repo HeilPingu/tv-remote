@@ -21,6 +21,8 @@ import '../services/updater.dart';
 import '../services/volume_keys.dart';
 import 'discovery_screen.dart';
 import 'changelog_screen.dart';
+import 'channel_sheet.dart';
+import 'help_screen.dart';
 import 'keyboard_sheet.dart';
 import 'touchpad.dart';
 import 'update_dialog.dart';
@@ -309,7 +311,14 @@ class _RemoteScreenState extends State<RemoteScreen> {
 
   Future<void> _press(RemoteKey key) async {
     final driver = _driver;
-    if (driver == null) return;
+    final tv = _tv;
+    if (driver == null || tv == null) return;
+
+    // Not a TV key: opens the channel number pad.
+    if (key == RemoteKey.channelPad) {
+      showChannelSheet(context, driver, tv, _save);
+      return;
+    }
 
     if (!driver.isConnected) {
       // Power while the TV is unreachable → it's probably off: wake it.
@@ -865,6 +874,15 @@ class _RemoteScreenState extends State<RemoteScreen> {
                   ],
                 ),
               ),
+            if (_tv != null)
+              ListTile(
+                leading: const Icon(Icons.help_outline),
+                title: Text('How to set up a ${_tv!.type.label} TV'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  openGuide(context, _tv!.type.name);
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.wifi_find),
               title: const Text('Find TVs on the Wi-Fi'),
@@ -1118,6 +1136,12 @@ class _RemoteScreenState extends State<RemoteScreen> {
                       appSettings.setUseTouchpad(s.first),
                 ),
                 const Spacer(),
+                IconButton.filledTonal(
+                  tooltip: 'Channel number',
+                  onPressed: () => showChannelSheet(context, driver, tv, _save),
+                  icon: const Icon(Icons.dialpad),
+                ),
+                const SizedBox(width: 8),
                 if (appSettings.showTyping) ...[
                   IconButton.filledTonal(
                     tooltip: 'Keyboard',

@@ -30,6 +30,9 @@ class AppSettings extends ChangeNotifier {
   /// Full mode: only the remote, nothing else on screen.
   bool fullMode = false;
 
+  /// Language of the help guides (null = the phone's language).
+  String? guideLanguage;
+
   ThemeOption get theme => themeOptions.firstWhere(
         (t) => t.id == themeId,
         orElse: () => themeOptions.firstWhere((t) => t.id == defaultThemeId),
@@ -44,6 +47,7 @@ class AppSettings extends ChangeNotifier {
     shortcutsInRemote = prefs.getBool('shortcuts_in_remote') ?? false;
     showTyping = prefs.getBool('show_typing') ?? true;
     fullMode = prefs.getBool('full_mode') ?? false;
+    guideLanguage = prefs.getString('guide_language');
     final raw = prefs.getString('layout');
     if (raw != null) {
       try {
@@ -83,6 +87,12 @@ class AppSettings extends ChangeNotifier {
     showTyping = value;
     notifyListeners();
     await _prefs?.setBool('show_typing', value);
+  }
+
+  Future<void> setGuideLanguage(String value) async {
+    guideLanguage = value;
+    notifyListeners();
+    await _prefs?.setString('guide_language', value);
   }
 
   Future<void> setFullMode(bool value) async {
